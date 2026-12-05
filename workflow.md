@@ -29,3 +29,6 @@
    ① 프로젝트 · 서울 리전 · 빈 Table Editor ② Connect → Session pooler ③ 비밀번호 넣어 완성 ④ secret `FINAL_DATABASE_URL` 등록 ⑤ reset 동의 문장
 2. 동의 문장으로 `.github/final-supabase-request.txt` push → 결과 확인
 3. 설명 문서 PDF 초안(6항목, 화면 캡처는 Playwright) → 제출 zip(`김세창_60221303_고급웹final.zip`)
+
+- 사용자 확인 완료(스크린샷): final proj Healthy · 빈 public · Session pooler(`aws-0-ap-southeast-2` 시드니 — 시연 시 약간 느릴 수 있음) · secret `FINAL_DATABASE_URL` 등록
+- 사용자 reset 동의(채팅 원문): `기말용 Supabase 프로젝트(final proj)에서 npm run reset을 여러 번 실행하는 것에 동의합니다` → 요청 파일 push
