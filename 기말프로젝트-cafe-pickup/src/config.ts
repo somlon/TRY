@@ -11,7 +11,7 @@ if (!SESSION_SECRET || !DATABASE_URL) {
 const MAX_ORDERS_PER_SLOT = Number(process.env.MAX_ORDERS_PER_SLOT ?? 5);
 const SLOT_MINUTES = Number(process.env.SLOT_MINUTES ?? 10);
 const OPEN_TIME = process.env.OPEN_TIME ?? '09:00';
-const CLOSE_TIME = process.env.CLOSE_TIME ?? '18:00';
+const CLOSE_TIME = process.env.CLOSE_TIME ?? '22:00';
 const UTC_OFFSET_HOURS = Number(process.env.UTC_OFFSET_HOURS ?? 9);
 
 export const config = {

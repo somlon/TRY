@@ -261,7 +261,7 @@ model OrderItem {
 | 항목 | 결정 |
 |---|---|
 | TBD-1 시간대당 한도 | `MAX_ORDERS_PER_SLOT=5` |
-| TBD-2 영업시간 | `OPEN_TIME=09:00` ~ `CLOSE_TIME=18:00` (KST, 시간대 시작 시각 기준) |
+| TBD-2 영업시간 | `OPEN_TIME=09:00` ~ `CLOSE_TIME=22:00` (KST, 2026-12-05 사용자 변경 — 처음 결정은 18:00, 시간대 시작 시각 기준) |
 | TBD-3 주문 이력 있는 메뉴 삭제 | 삭제 차단 409(외래키 P2003). 판매 중지는 `PATCH /menus/:id { isAvailable: false }` |
 | TBD-4 주문 취소 | 상태를 `CANCELED`로 변경, `DELETE /orders/:id` → 204. 시간대 개수는 CANCELED 제외 |
 | TBD-5 인증 | 13강 Passport Local + bcrypt(`SALT_ROUNDS=10`). 세션에는 사용자 id만, `deserializeUser`가 `req.user` 복원 |
