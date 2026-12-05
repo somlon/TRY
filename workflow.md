@@ -52,3 +52,17 @@
 - 로컬 DB: `pg_ctlcluster 16 main start` → `CREATE DATABASE cafe_pickup` → `.env`(.env.example 복사, DATABASE_URL=postgresql://postgres:postgres@localhost:5432/cafe_pickup, postgres 비밀번호 'postgres') → `npm install` → `npx prisma migrate deploy` → `npx prisma db seed` (Prisma가 AI의 migrate reset을 막으므로 reset 대신 이 방법)
 - 요청 검증: `python3 -I .github/scripts/run_requests_http.py 기말프로젝트-cafe-pickup/requests.http http://localhost:3000`
 - Supabase 재검증이 필요하면 `.github/final-supabase-request.txt` 2번째 줄(시각)만 바꿔 push(동의는 이미 받음: 여러 번)
+
+## 세션 2 — 2026-12-05
+- 이전 세션: `session_018FeffAoMqmaJtF2i1SYr1Q`
+- **설명 문서 PDF 완료**: `기말프로젝트-설명문서/김세창_60221303_고급웹final.pdf`(12쪽, A4) — 원본 `설명문서.html` · 캡처 `img/`(Playwright, 로컬 PostgreSQL + 시드, 12장)
+  - 6항목: ① 표지 ② 개요 · 실행 방법 · 시드 계정 · 제안서 대비 변경 ③ 관계도(SVG) · 필드 ④ API 표 15개 ⑤ 화면 6개 · 캡처 · 흐름도 6개(14강 형식) ⑥ U-1~U-3 규칙 · 구현 위치 · 거부 코드
+  - 다시 만들기: 스크래치 스크립트 대신 Playwright `page.pdf()`로 `설명문서.html` 렌더(A4, printBackground, 바닥글 쪽 번호)
+- **제출 zip 완료**: `기말프로젝트-설명문서/김세창_60221303_고급웹final.zip`(`git ls-files 기말프로젝트-cafe-pickup` 44개, UTF-8 이름)
+  - 새 폴더에 풀어 `.env` 복사(DATABASE_URL 입력) → `npm ci` → `npm run check` 통과 → 빈 DB `migrate deploy` → `db seed` → requests.http **40/40**
+  - 주의: `.env`의 DATABASE_URL이 비어 있으면 `npm install`의 postinstall(prisma generate)이 실패 — 설명 문서 실행 방법에 "연결 문자열 입력" 명시
+
+### 다음 할 일 (사용자)
+1. 설명 문서 PDF 검토(수정 요청 시 `설명문서.html` 고쳐 다시 렌더)
+2. LMS에 zip + PDF 제출 (마감 12/6 23:59)
+3. 발표 준비(`기말프로젝트-발표준비.md`), 시연 전 final proj(Supabase) 일시 중지 여부 확인
