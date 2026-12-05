@@ -25,6 +25,7 @@
 - 발표 준비 문서 `기말프로젝트-발표준비.md`(시연 대본 · 질문 87개, 제출 폴더 밖)
 
 ### 다음 할 일
-1. (사용자) 수업용 Supabase 프로젝트 Restore → Session pooler 문자열을 secret `FINAL_DATABASE_URL`로 등록 → reset 동의 문장(수업 실습 테이블이 지워진다는 점 포함)
+1. (사용자) **기말용 새 Supabase 프로젝트**를 만듦(수업용 대신, 2026-12-05). 스크린샷으로 단계별 확인 중:
+   ① 프로젝트 · 서울 리전 · 빈 Table Editor ② Connect → Session pooler ③ 비밀번호 넣어 완성 ④ secret `FINAL_DATABASE_URL` 등록 ⑤ reset 동의 문장
 2. 동의 문장으로 `.github/final-supabase-request.txt` push → 결과 확인
 3. 설명 문서 PDF 초안(6항목, 화면 캡처는 Playwright) → 제출 zip(`김세창_60221303_고급웹final.zip`)
