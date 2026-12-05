@@ -252,3 +252,30 @@ model OrderItem {
 - **TBD-4** 주문 취소: 행 삭제(hard delete) vs 상태를 `CANCELED`로 변경(soft). 시간대 계산은 `CANCELED` 제외가 전제
 - **TBD-5** 인증 구현 방식: 12주차 이후 강의(Passport)·12주차 최종 상세 안내에 맞춰 확정
 - 점주 계정 생성 방법 (회원가입 시 역할 선택 / seed 데이터 / 관리자 지정)
+
+## 11. 확정 사항 (2026-12-05 — 최종 안내 · 13 · 14강 · 사용자 결정 반영)
+
+이 절이 앞 절과 다르면 이 절을 따른다.
+
+### 11.1 미결 사항 결정
+| 항목 | 결정 |
+|---|---|
+| TBD-1 시간대당 한도 | `MAX_ORDERS_PER_SLOT=5` |
+| TBD-2 영업시간 | `OPEN_TIME=09:00` ~ `CLOSE_TIME=18:00` (KST, 시간대 시작 시각 기준) |
+| TBD-3 주문 이력 있는 메뉴 삭제 | 삭제 차단 409(외래키 P2003). 판매 중지는 `PATCH /menus/:id { isAvailable: false }` |
+| TBD-4 주문 취소 | 상태를 `CANCELED`로 변경, `DELETE /orders/:id` → 204. 시간대 개수는 CANCELED 제외 |
+| TBD-5 인증 | 13강 Passport Local + bcrypt(`SALT_ROUNDS=10`). 세션에는 사용자 id만, `deserializeUser`가 `req.user` 복원 |
+| 점주 계정 | `prisma/seed.ts`로 생성. 회원가입은 항상 `CUSTOMER` |
+
+### 11.2 강의 범위에 맞춘 변경 (1~14강에 없음 → 사용자 승인)
+- Prisma `enum` 대신 `String` + `src/types.ts`의 검사 함수(과제 3 `isReadingStatus` 방식)
+- `prisma.$transaction` 대신 "같은 시간대 개수 확인 → 등록". 동시 요청이 몰리면 한도를 넘을 수 있음(설명 문서에 한계로 기재)
+- `@@index` 제외, `types/session.d.ts` 대신 `Express.User` 선언(13강)
+- 점주 전용 기능은 13강 권한 정책 표 방식으로 `req.user.role` 확인(403)
+
+### 11.3 최종 안내로 추가된 요건
+- `prisma/seed.ts`(손님 A · B, 점주 2명, 메뉴, 주문 — 비밀번호 bcrypt 해시) + scripts `"reset": "prisma migrate reset --force && prisma db seed"`, `"postinstall": "prisma generate"`
+- `requests.http` — 최종 안내 5쪽 01~15 + 16~ 고유 기능(정상 · 거부), 제목 `### 번호. 설명 → 상태 코드`, 날짜는 먼 미래(2030년)로 고정
+- `.env.example`에 모든 변수(PORT · SESSION_SECRET · DATABASE_URL · MAX_ORDERS_PER_SLOT · SLOT_MINUTES · OPEN_TIME · CLOSE_TIME · UTC_OFFSET_HOURS)
+- 제출: `김세창_60221303_고급웹final.zip`(node_modules · .env · src/generated 제외) + `김세창_60221303_고급웹final.pdf`(설명 문서 6항목)
+- 화면 · 동작 흐름도는 14강 66쪽 형식, 핵심 기능별 의미 있는 주석
