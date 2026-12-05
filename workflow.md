@@ -79,3 +79,10 @@
 - 변경: `.env.example` · `config.ts` 기본값 · `menu.html` 안내 문구 · `requests.http`(머리말, 20번 → 2030-01-15 22:30 주문 400) · PROJECT_SPEC §11.1 · 설명 문서 · 발표준비.md · 시연 가이드 PDF
 - 검증: requests.http 40/40 · check 통과, 캡처 · 설명 문서 PDF · 시연 가이드 PDF · zip(44개) 재생성
 - **이후 영업시간은 09:00~22:00 기준**
+
+## 세션 2 (계속) — 시연 상태 세팅 (사용자 요청, 2026-12-06)
+- `기말프로젝트-발표/시연준비.sql`(제출 zip 밖): reset 직후 실행 → 12:00 시간대 외 주문 삭제 + 손님B 주문 1건 추가(#7) → 주문 5건(5/5 가득), 손님A 0건. 두 번 실행해도 안전
+- `.github/workflows/final-supabase-demo.yml` + `.github/final-supabase-demo-request.txt`(1줄 = 기존 reset 동의 문장) → Supabase final proj에 reset → SQL → 주문 목록 확인
+- 로컬 검증: SQL 2회 실행 후 5건 · 시연 순서 리허설(첫 주문 #8, 12:00 주문 409) 통과
+- 시연 가이드 PDF 갱신(사전 주문 단계 → SQL, 전날 · 아침 · 문제 대처 표 수정). 원본 html은 저장하지 않음
+- **주의**: 이후 `npm run reset`이나 requests.http를 실행하면 시연 상태가 지워짐 → 다시 SQL 실행

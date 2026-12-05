@@ -1,0 +1,74 @@
+# 기말 프로젝트 시연 상태 만들기 — Supabase(기말용 final proj)를 npm run reset 후 기말프로젝트-발표/시연준비.sql 적용
+# 결과: 주문은 2030-01-20 12:00 시간대 손님B 주문 5건(#1~#4, #7)만 남음
+# 실행: .github/final-supabase-demo-request.txt를 바꾸어 push (1번째 줄 = 사용자의 reset 동의 문장, 2번째 줄 = 요청 시각)
+name: 기말 Supabase 시연 상태 만들기
+
+on:
+  push:
+    paths:
+      - '.github/final-supabase-demo-request.txt'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: final-supabase-db
+  cancel-in-progress: false
+
+jobs:
+  demo:
+    if: github.ref_name != github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: 기말프로젝트-cafe-pickup
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 입력 확인 (Secret · reset 동의)
+        env:
+          DATABASE_URL: ${{ secrets.FINAL_DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "::error::repository secret FINAL_DATABASE_URL이 없습니다"; exit 1; fi
+          consent="$(head -n 1 ../.github/final-supabase-demo-request.txt 2>/dev/null | tr -d '\r"')"
+          if [ -z "$consent" ]; then echo "::error::reset 동의 문장이 없어 DB 작업을 하지 않습니다"; exit 1; fi
+          echo "PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION=$consent" >> "$GITHUB_ENV"
+
+      - name: .env 작성 (실행 중에만 존재)
+        env:
+          DATABASE_URL: ${{ secrets.FINAL_DATABASE_URL }}
+        run: |
+          grep -v '^DATABASE_URL=' .env.example > .env
+          printf 'DATABASE_URL=%s\n' "$DATABASE_URL" >> .env
+
+      - name: npm ci
+        run: npm ci
+      - name: npm run reset
+        run: npm run reset
+      - name: 시연 준비 SQL 적용
+        run: npx prisma db execute --file ../기말프로젝트-발표/시연준비.sql
+
+      - name: 결과 확인 (점주 · 손님A로 주문 목록 조회)
+        run: |
+          npm run dev > "$RUNNER_TEMP/server.log" 2>&1 &
+          for i in $(seq 1 60); do grep -q '대기 중' "$RUNNER_TEMP/server.log" && break; sleep 1; done
+          J='Content-Type: application/json'
+          curl -s -c owner.txt -H "$J" -d '{"email":"owner@test.com","password":"pass1234"}' localhost:3000/auth/login > /dev/null
+          curl -s -c a.txt -H "$J" -d '{"email":"a@test.com","password":"pass1234"}' localhost:3000/auth/login > /dev/null
+          curl -s -b owner.txt localhost:3000/orders > owner.json
+          curl -s -b a.txt localhost:3000/orders > a.json
+          node -e '
+            const fs = require("fs");
+            const all = JSON.parse(fs.readFileSync("owner.json"));
+            const mine = JSON.parse(fs.readFileSync("a.json"));
+            console.log("전체 주문:", all.map(o => `#${o.id} ${o.pickupAt} ${o.status} ${o.customer.name}`).join(" | "));
+            console.log("손님A 주문 수:", mine.length);
+            const ok = all.length === 5 && all.every(o => o.pickupAt === "2030-01-20T03:00:00.000Z" && o.status === "RECEIVED") && mine.length === 0;
+            if (!ok) { console.error("::error::시연 상태가 예상과 다릅니다"); process.exit(1); }
+            console.log("시연 상태 확인 완료");
+          '
+          pkill -f "src/app.ts" || true
