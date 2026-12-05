@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>로그인 · 캠퍼스 카페 픽업</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header></header>
+  <main>
+    <h1>로그인</h1>
+    <form id="login-form" class="card">
+      <input name="email" type="email" placeholder="이메일" required>
+      <input name="password" type="password" placeholder="비밀번호" required>
+      <button>로그인</button>
+    </form>
+    <h2>회원가입</h2>
+    <form id="signup-form" class="card">
+      <input name="email" type="email" placeholder="이메일" required>
+      <input name="password" type="password" placeholder="비밀번호(8자 이상)" required>
+      <input name="name" placeholder="이름" required>
+      <button>회원가입</button>
+    </form>
+    <p id="msg" class="msg"></p>
+  </main>
+  <script type="module" src="/js/login.js"></script>
+</body>
+</html>

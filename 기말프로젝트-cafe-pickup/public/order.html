@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>주문 상세 · 캠퍼스 카페 픽업</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header></header>
+  <main>
+    <div id="detail" class="card"></div>
+    <form id="edit-form" class="card" hidden>
+      <h2>주문 수정</h2>
+      <label>픽업 시각 <input name="pickupAt" type="datetime-local" step="600" required></label>
+      <div id="items"></div>
+      <label>요청 사항 <input name="request"></label>
+      <button>수정 저장</button>
+      <button type="button" id="cancel" class="secondary">주문 취소</button>
+    </form>
+    <p id="msg" class="msg"></p>
+  </main>
+  <script type="module" src="/js/order.js"></script>
+</body>
+</html>
