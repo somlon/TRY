@@ -32,3 +32,5 @@
 
 - 사용자 확인 완료(스크린샷): final proj Healthy · 빈 public · Session pooler(`aws-0-ap-southeast-2` 시드니 — 시연 시 약간 느릴 수 있음) · secret `FINAL_DATABASE_URL` 등록
 - 사용자 reset 동의(채팅 원문): `기말용 Supabase 프로젝트(final proj)에서 npm run reset을 여러 번 실행하는 것에 동의합니다` → 요청 파일 push
+- **Supabase 검증 성공** (run 47481878789, `2e98abd`): reset 2회 성공(시드 사용자 4 · 메뉴 8 · 주문 6), requests.http **40/40**, 마지막 reset 후 초기 상태
+- 다음: (사용자) Table Editor 스크린샷 확인 → 설명 문서 PDF 초안 → 제출 zip
