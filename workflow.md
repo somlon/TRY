@@ -34,3 +34,21 @@
 - 사용자 reset 동의(채팅 원문): `기말용 Supabase 프로젝트(final proj)에서 npm run reset을 여러 번 실행하는 것에 동의합니다` → 요청 파일 push
 - **Supabase 검증 성공** (run 47481878789, `2e98abd`): reset 2회 성공(시드 사용자 4 · 메뉴 8 · 주문 6), requests.http **40/40**, 마지막 reset 후 초기 상태
 - 다음: (사용자) Table Editor 스크린샷 확인 → 설명 문서 PDF 초안 → 제출 zip
+- 사용자 스크린샷: final proj Table Editor에 `_prisma_migrations` · `menus` · `order_items` · `orders` · `users` 생성 확인 → **Supabase 세팅 완료**
+
+## 세션 2로 인계 (2026-12-05, 세션 1 컨텍스트가 압축 직전이라 규칙 2를 앞당겨 적용)
+### 다음 할 일 (마감 12/6 23:59)
+1. **설명 문서 PDF** `김세창_60221303_고급웹final.pdf` — 최종 안내 7쪽의 순서 · 제목 그대로 6항목:
+   ① 표지(과목명 고급웹프로그래밍 · 프로젝트 이름 · 김세창 · 60221303)
+   ② 개요와 실행 방법(주제 · 대상 사용자 · 실행 순서 `.env.example 복사 → npm install → npm run reset → npm run dev` · 시드 계정 표(비밀번호 pass1234) · **1차 제안서와 달라진 내용과 이유**: 점주 주문 관리 화면을 주문 목록에 합침, enum → String, $transaction 미사용(한계), 인증을 Passport로 확정, 주문 취소 = CANCELED)
+   ③ 데이터 모델(관계도 — User 1:N Order · User 1:N Menu · Order 1:N OrderItem · Menu 1:N OrderItem, 모델별 주요 필드)
+   ④ API 목록 표(메서드 · 경로 · 로그인 필요 · 성공 · 실패 코드) — src/routes/*.ts와 Controller 기준
+   ⑤ 화면과 동작 흐름도: 화면 캡처(Playwright, 로컬 PostgreSQL + 시드) + 14강 66쪽 형식 표(사용자 동작 → fetch 요청 → Router · Controller → 응답 → 화면 표시) — 로그인 · 주문 등록 · U-1 · U-2 · U-3 동작별
+   ⑥ 고유 기능 U-1~U-3: 처리 규칙 · 구현 위치(파일과 함수: orderController.checkPickupAt · parsePickupAt · priceItems · changeStatus · update · cancel, orderStore.countActiveInSlot, types.NEXT_STATUS) · 거부 시 상태 코드
+   - HTML로 작성해 Playwright `page.pdf()`로 PDF. 원본 HTML · 캡처는 저장소 최상위 `기말프로젝트-설명문서/`(제출 폴더 밖). PDF는 SendUserFile로 사용자에게 전달
+2. **제출 zip** `김세창_60221303_고급웹final.zip` — `git ls-files 기말프로젝트-cafe-pickup` 기준(node_modules · .env · src/generated 제외, prisma/migrations · seed.ts · public 포함), 한글 파일명 UTF-8 플래그(Python zipfile). 새 폴더에 풀어 `npm ci` → `npm run check` 확인 후 SendUserFile
+3. 사용자에게 남은 일 안내: 설명 문서 검토, 발표 준비(`기말프로젝트-발표준비.md`), 시연 전 final proj 일시 중지 여부 확인
+### 참고
+- 로컬 DB: `pg_ctlcluster 16 main start` → `CREATE DATABASE cafe_pickup` → `.env`(.env.example 복사, DATABASE_URL=postgresql://postgres:postgres@localhost:5432/cafe_pickup, postgres 비밀번호 'postgres') → `npm install` → `npx prisma migrate deploy` → `npx prisma db seed` (Prisma가 AI의 migrate reset을 막으므로 reset 대신 이 방법)
+- 요청 검증: `python3 -I .github/scripts/run_requests_http.py 기말프로젝트-cafe-pickup/requests.http http://localhost:3000`
+- Supabase 재검증이 필요하면 `.github/final-supabase-request.txt` 2번째 줄(시각)만 바꿔 push(동의는 이미 받음: 여러 번)
