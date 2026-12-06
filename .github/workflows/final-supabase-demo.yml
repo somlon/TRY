@@ -1,5 +1,5 @@
 # 기말 프로젝트 시연 상태 만들기 — Supabase(기말용 final proj)를 npm run reset 후 기말프로젝트-발표/시연준비.sql 적용
-# 결과: 주문은 2026-12-13 13:00(KST) 시간대 손님B 주문 5건(#1~#4, #7)만 남음
+# 결과: 주문은 2026-12-13 13:00(KST) 시간대 손님B 주문 5건(#1~#5)만 남음, 다음 주문 번호 #6
 # 실행: .github/final-supabase-demo-request.txt를 바꾸어 push (1번째 줄 = 사용자의 reset 동의 문장, 2번째 줄 = 요청 시각)
 name: 기말 Supabase 시연 상태 만들기
 
@@ -67,7 +67,7 @@ jobs:
             const mine = JSON.parse(fs.readFileSync("a.json"));
             console.log("전체 주문:", all.map(o => `#${o.id} ${o.pickupAt} ${o.status} ${o.customer.name}`).join(" | "));
             console.log("손님A 주문 수:", mine.length);
-            const ok = all.length === 5 && all.every(o => o.pickupAt === "2026-12-13T04:00:00.000Z" && o.status === "RECEIVED") && mine.length === 0;
+            const ok = all.map(o => o.id).join() === "1,2,3,4,5" && all.every(o => o.pickupAt === "2026-12-13T04:00:00.000Z" && o.status === "RECEIVED") && mine.length === 0;
             if (!ok) { console.error("::error::시연 상태가 예상과 다릅니다"); process.exit(1); }
             console.log("시연 상태 확인 완료");
           '
