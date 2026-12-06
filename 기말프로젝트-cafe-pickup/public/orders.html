@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>주문 목록 · 캠퍼스 카페 픽업</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header></header>
+  <main>
+    <h1 id="title">내 주문</h1>
+    <form id="filter" class="inline">
+      <select name="status">
+        <option value="">전체 상태</option>
+        <option value="RECEIVED">접수</option><option value="PREPARING">제조 중</option>
+        <option value="READY">픽업 대기</option><option value="COMPLETED">완료</option><option value="CANCELED">취소</option>
+      </select>
+      <input name="date" type="date">
+      <button>조회</button>
+    </form>
+    <p id="msg" class="msg"></p>
+    <table><thead><tr><th>번호</th><th>픽업 시각</th><th>메뉴</th><th>금액</th><th>상태</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+  </main>
+  <script type="module" src="/js/orders.js"></script>
+</body>
+</html>

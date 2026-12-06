@@ -1,0 +1,68 @@
+// 캠퍼스 카페 픽업 주문 서비스 — 데이터 모델
+// 관계: User 1:N Order(손님의 주문) · User 1:N Menu(점주의 메뉴) · Order 1:N OrderItem · Menu 1:N OrderItem
+//       → OrderItem이 Order와 Menu를 잇는 N:M 중간 데이터(수량 · 주문 당시 단가 저장)
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// 연결 주소는 prisma.config.ts
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String   @map("password_hash")   // bcrypt 해시 (평문 저장 금지)
+  name         String
+  role         String                            // 'CUSTOMER' | 'OWNER' — 값 검사는 src/types.ts
+  createdAt    DateTime @default(now()) @map("created_at")
+  orders       Order[]  // 1:N — 손님의 주문 목록
+  menus        Menu[]   // 1:N — 점주가 등록한 메뉴 목록
+
+  @@map("users")
+}
+
+model Menu {
+  id          Int         @id @default(autoincrement())
+  name        String
+  category    String                             // 'COFFEE' | 'TEA' | 'BEVERAGE' | 'DESSERT'
+  price       Int                                // 원 단위 정수
+  description String
+  isAvailable Boolean     @map("is_available")   // 판매 여부 (false면 주문 불가 — U-3)
+  ownerId     Int         @map("owner_id")       // 외래키 — 등록한 점주
+  owner       User        @relation(fields: [ownerId], references: [id])
+  orderItems  OrderItem[] // 1:N — 이 메뉴가 담긴 주문 항목
+  createdAt   DateTime    @default(now()) @map("created_at")
+
+  @@map("menus")
+}
+
+model Order {
+  id         Int         @id @default(autoincrement())
+  pickupAt   DateTime    @map("pickup_at")       // 픽업 시간대 시작 시각 (10분 단위)
+  status     String                              // 'RECEIVED' → 'PREPARING' → 'READY' → 'COMPLETED' | 'CANCELED'
+  totalPrice Int         @map("total_price")     // 서버가 계산한 총 금액 (U-3)
+  request    String                              // 요청 사항 (없으면 빈 문자열)
+  customerId Int         @map("customer_id")     // 외래키 — 주문한 손님
+  customer   User        @relation(fields: [customerId], references: [id])
+  items      OrderItem[] // 1:N — 주문 항목
+  createdAt  DateTime    @default(now()) @map("created_at")
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id        Int   @id @default(autoincrement())
+  orderId   Int   @map("order_id")
+  menuId    Int   @map("menu_id")
+  quantity  Int
+  unitPrice Int   @map("unit_price")             // 주문 당시 단가 — 메뉴 가격이 바뀌어도 유지 (U-3)
+  order     Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menu      Menu  @relation(fields: [menuId], references: [id])
+
+  @@unique([orderId, menuId])                    // 한 주문에 같은 메뉴는 한 줄
+  @@map("order_items")
+}
