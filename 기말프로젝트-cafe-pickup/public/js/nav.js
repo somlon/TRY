@@ -6,7 +6,7 @@ export async function renderNav() {
   const me = await api('GET', '/auth/me');
   const user = me.ok ? me.data : null;           // 401이면 로그아웃 상태
   const link = (href, text, className) => { const a = el('a', text, className); a.href = href; return a; };
-  header.replaceChildren(link('/', '☕ 캠퍼스 카페 픽업', 'title'), link('/', '메뉴'));
+  header.replaceChildren(link('/', '캠퍼스 카페 픽업', 'title'), link('/', '메뉴'));
   if (user) header.append(link('/orders.html', user.role === 'OWNER' ? '주문 관리' : '내 주문'));
   if (user?.role === 'OWNER') header.append(link('/menu-edit.html', '메뉴 등록'));
   if (user) {
