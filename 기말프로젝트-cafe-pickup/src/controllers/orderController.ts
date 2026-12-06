@@ -50,7 +50,7 @@ async function checkPickupAt(pickupAt: Date, excludeId?: number): Promise<Reject
   return null;
 }
 
-// 주문 항목 검사 — 비어 있지 않은 배열, menuId는 1 이상 정수, quantity는 1 이상 정수(R-7), 같은 메뉴 중복 불가
+// 주문 항목 검사 — 비어 있지 않은 배열, menuId는 1 이상 정수, quantity는 1 이상 정수, 같은 메뉴 중복 불가
 function parseItems(value: unknown): { menuId: number; quantity: number }[] | null {
   if (!Array.isArray(value) || value.length === 0) return null;
   const items: { menuId: number; quantity: number }[] = [];
@@ -101,7 +101,7 @@ function parseDateRange(value: string): { from: Date; to: Date } | null {
 
 // ── 요청 처리 함수 ────────────────────────────────────────
 
-// GET /orders?status=&date= — 손님은 본인 주문만, 점주는 전체 주문(R-4 상태별 · 날짜별 필터)
+// GET /orders?status=&date= — 손님은 본인 주문만, 점주는 전체 주문. 상태별 · 날짜별 필터
 export const list: RequestHandler<{}, unknown, unknown, OrderQuery> = async (req, res) => {
   const { status, date } = req.query;
   const options: OrderListOptions = {};
@@ -214,7 +214,7 @@ export const update: RequestHandler<IdParams, unknown, OrderBody | undefined> = 
   res.json(updated);
 };
 
-// DELETE /orders/:id — 손님 본인만. 행을 지우지 않고 상태를 CANCELED로 바꿈(TBD-4) → 시간대 개수에서 빠짐
+// DELETE /orders/:id — 손님 본인만. 행을 지우지 않고 상태를 CANCELED로 바꿈 → 시간대 개수에서 빠짐
 export const cancel: RequestHandler<IdParams> = async (req, res) => {
   const id = Number(req.params.id);
   const order = await orderStore.findById(id);

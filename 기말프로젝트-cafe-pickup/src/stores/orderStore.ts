@@ -10,7 +10,7 @@ const orderInclude = {
   customer: { select: { id: true, name: true } },
 } as const;
 
-// 목록 — 손님은 customerId 조건으로 본인 주문만, 점주는 조건 없이 전체 (R-4: 상태 · 날짜 필터)
+// 목록 — 손님은 customerId 조건으로 본인 주문만, 점주는 조건 없이 전체. 상태 · 날짜 필터
 export function findAll(options: OrderListOptions) {
   const where: Prisma.OrderWhereInput = {};
   if (options.customerId !== undefined) where.customerId = options.customerId;

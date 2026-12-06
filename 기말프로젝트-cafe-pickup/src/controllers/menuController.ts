@@ -26,7 +26,7 @@ function toQueryText(value: unknown): string | null {
 
 // ── 요청 처리 함수
 
-// GET /menus?keyword=&category= — 이름 부분 일치 검색 + 분류 필터(R-4)
+// GET /menus?keyword=&category= — 이름 부분 일치 검색 + 분류 필터
 export const list: RequestHandler<{}, unknown, unknown, MenuQuery> = async (req, res) => {
   const { keyword, category } = req.query;
   const options: MenuListOptions = {};
@@ -74,7 +74,7 @@ export const create: RequestHandler<{}, unknown, MenuBody | undefined> = async (
   res.status(201).json(await menuStore.create(req.user!.id, input));
 };
 
-// PATCH /menus/:id — 전달된 필드만 수정(판매 여부 포함). 등록한 점주 본인만(R-5)
+// PATCH /menus/:id — 전달된 필드만 수정(판매 여부 포함). 등록한 점주 본인만
 export const update: RequestHandler<IdParams, unknown, MenuBody | undefined> = async (req, res) => {
   const id = Number(req.params.id);
   const body: MenuBody = req.body ?? {};
@@ -114,7 +114,7 @@ export const update: RequestHandler<IdParams, unknown, MenuBody | undefined> = a
   res.json(updated);
 };
 
-// DELETE /menus/:id — 등록한 점주 본인만. 주문 이력이 있으면 P2003 → errorHandler가 409(TBD-3)
+// DELETE /menus/:id — 등록한 점주 본인만. 주문 이력이 있으면 P2003 → errorHandler가 409
 export const remove: RequestHandler<IdParams> = async (req, res) => {
   const id = Number(req.params.id);
   const menu = await menuStore.findById(id);

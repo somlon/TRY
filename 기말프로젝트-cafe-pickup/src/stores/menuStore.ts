@@ -4,7 +4,7 @@ import { Prisma, type Menu } from '../generated/prisma/client.js';
 import { isPrismaError } from './prismaError.js';
 import type { MenuChanges, MenuInput, MenuListOptions } from '../types.js';
 
-// 목록 — 이름 부분 일치(대소문자 무시) · 분류 조건, id 오름차순 (R-4)
+// 목록 — 이름 부분 일치(대소문자 무시) · 분류 조건, id 오름차순
 export function findAll(options: MenuListOptions) {
   const where: Prisma.MenuWhereInput = {};
   if (options.keyword !== undefined) where.name = { contains: options.keyword, mode: 'insensitive' };
@@ -42,7 +42,7 @@ export async function update(id: number, changes: MenuChanges): Promise<Menu | n
 }
 
 // 삭제 — 없으면(P2025) false. 주문 이력이 있으면 외래키 제약(P2003)이 발생하고,
-// 이 오류는 다시 던져 errorHandler가 409로 응답한다 (TBD-3: 주문 이력이 있는 메뉴는 삭제 차단)
+// 이 오류는 다시 던져 errorHandler가 409로 응답한다 (주문 이력이 있는 메뉴는 삭제 차단)
 export async function remove(id: number): Promise<boolean> {
   try {
     await prisma.menu.delete({ where: { id } });
