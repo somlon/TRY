@@ -91,9 +91,9 @@ npm run dev</code></pre>
 <table>
   <tr><th style="width:24%">제안서</th><th style="width:28%">최종 구현</th><th>이유</th></tr>
   <tr><td>점주 주문 관리 화면을 따로 둠</td><td>주문 목록 화면(<code>orders.html</code>) 하나를 역할에 따라 다르게 표시</td><td>손님 · 점주 모두 같은 <code>GET /orders</code>를 쓰고, 서버가 역할에 따라 본인 주문/전체 주문을 돌려주므로 화면을 합치고 점주에게만 "다음 단계" 버튼을 표시했습니다.</td></tr>
-  <tr><td>역할 · 분류 · 상태를 Prisma <code>enum</code>으로 정의</td><td><code>String</code> 컬럼 + <code>src/types.ts</code>의 리터럴 유니언 타입과 검사 함수(<code>isMenuCategory</code> · <code>isOrderStatus</code>)</td><td>강의에서 다루지 않은 기능 대신 4강 리터럴 유니언과 타입 가드로 허용 값을 한 곳에서 관리했습니다.</td></tr>
+  <tr><td>역할 · 분류 · 상태를 Prisma <code>enum</code>으로 정의</td><td><code>String</code> 컬럼 + <code>src/types.ts</code>의 리터럴 유니언 타입과 검사 함수(<code>isMenuCategory</code> · <code>isOrderStatus</code>)</td><td>강의에서 다루지 않은 기능 대신 리터럴 유니언과 타입 가드로 허용 값을 한 곳에서 관리했습니다.</td></tr>
   <tr><td>시간대 개수 확인과 주문 등록을 <code>$transaction</code>으로 묶음</td><td>"같은 시간대 개수 확인 → 등록" 순서로 처리</td><td>강의 범위에 맞췄습니다. <b>한계</b>: 확인과 등록 사이에 다른 요청이 동시에 들어오면 한도(5건)를 넘을 수 있습니다.</td></tr>
-  <tr><td>인증 방식 미정(세션에 userId · role 저장)</td><td>13강 Passport Local + bcrypt(<code>SALT_ROUNDS=10</code>). 세션에는 사용자 id만 저장, <code>deserializeUser</code>가 <code>req.user</code> 복원</td><td>최종 안내의 관련 강의(13강)에 맞춰 확정했습니다. 점주 계정은 시드로 만들고 회원가입은 항상 손님입니다.</td></tr>
+  <tr><td>인증 방식 미정(세션에 userId · role 저장)</td><td>Passport Local + bcrypt(<code>SALT_ROUNDS=10</code>). 세션에는 사용자 id만 저장, <code>deserializeUser</code>가 <code>req.user</code> 복원</td><td>최종 안내의 관련 강의에 맞춰 확정했습니다. 점주 계정은 시드로 만들고 회원가입은 항상 손님입니다.</td></tr>
   <tr><td>주문 삭제 방식 미정</td><td><code>DELETE /orders/:id</code> → 행을 지우지 않고 상태를 <code>CANCELED</code>로 변경(204)</td><td>취소 이력을 남기고, 시간대 개수 계산에서 취소 주문만 빼면 되도록 했습니다.</td></tr>
   <tr><td>주문 이력 있는 메뉴 삭제 방식 미정</td><td>삭제 거부 409(외래키 P2003). 판매 중단은 <code>isAvailable: false</code>로 수정</td><td>기존 주문의 메뉴 정보와 주문 당시 단가가 사라지지 않도록 했습니다.</td></tr>
   <tr><td><code>@@index([pickupAt])</code></td><td>제외</td><td>강의 범위 밖이고 데이터가 적어 효과가 작습니다.</td></tr>
