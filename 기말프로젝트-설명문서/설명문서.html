@@ -77,29 +77,16 @@ npm install
 npm run reset
 # 4) 개발 서버 실행 → http://localhost:3000
 npm run dev</code></pre>
-<p><code>.env</code>의 변수: <code>PORT</code> · <code>SESSION_SECRET</code> · <code>DATABASE_URL</code> · <code>MAX_ORDERS_PER_SLOT</code>(시간대당 최대 주문 5건) · <code>SLOT_MINUTES</code>(10분) · <code>OPEN_TIME</code>/<code>CLOSE_TIME</code>(09:00~22:00) · <code>UTC_OFFSET_HOURS</code>(9). 모든 값은 <code>src/config.ts</code>에서 읽고 필수값이 없으면 서버가 시작하지 않습니다. <code>requests.http</code>는 <code>npm run reset</code> 직후 01번부터 순서대로 실행하면 표시된 상태 코드와 모두 일치합니다(01~15 필수 시나리오, 16~40 고유 기능 · 권한).</p>
 
 <h2>1.3 시드 계정 (비밀번호는 모두 <code>pass1234</code>)</h2>
 <table>
-  <tr><th>id</th><th>이메일</th><th>이름</th><th>역할</th><th>시드 데이터</th></tr>
-  <tr><td>1</td><td>a@test.com</td><td>손님A</td><td>CUSTOMER</td><td>주문 5(제조 중) · 주문 6(접수)</td></tr>
-  <tr><td>2</td><td>b@test.com</td><td>손님B</td><td>CUSTOMER</td><td>주문 1~4(2030-01-20 12:00 시간대 4건)</td></tr>
-  <tr><td>3</td><td>owner@test.com</td><td>점주A</td><td>OWNER</td><td>메뉴 1~7(6 딸기스무디는 판매 중지)</td></tr>
-  <tr><td>4</td><td>owner2@test.com</td><td>점주B</td><td>OWNER</td><td>메뉴 8(초코머핀) — 다른 점주 메뉴 수정 403 확인용</td></tr>
+  <tr><th>id</th><th>이메일</th><th>이름</th><th>역할</th></tr>
+  <tr><td>1</td><td>a@test.com</td><td>손님A</td><td>CUSTOMER</td></tr>
+  <tr><td>2</td><td>b@test.com</td><td>손님B</td><td>CUSTOMER</td></tr>
+  <tr><td>3</td><td>owner@test.com</td><td>점주A</td><td>OWNER</td></tr>
+  <tr><td>4</td><td>owner2@test.com</td><td>점주B</td><td>OWNER</td></tr>
 </table>
-<p>픽업 시각은 채점 날짜와 상관없이 미래가 되도록 시드와 요청 파일 모두 2030년으로 고정했습니다.</p>
 
-<h2 style="page-break-before:always">1.4 1차 제안서와 달라진 내용과 이유</h2>
-<table>
-  <tr><th style="width:24%">제안서</th><th style="width:28%">최종 구현</th><th>이유</th></tr>
-  <tr><td>점주 주문 관리 화면을 따로 둠</td><td>주문 목록 화면(<code>orders.html</code>) 하나를 역할에 따라 다르게 표시</td><td>손님 · 점주 모두 같은 <code>GET /orders</code>를 쓰고, 서버가 역할에 따라 본인 주문/전체 주문을 돌려주므로 화면을 합치고 점주에게만 "다음 단계" 버튼을 표시했습니다.</td></tr>
-  <tr><td>역할 · 분류 · 상태를 Prisma <code>enum</code>으로 정의</td><td><code>String</code> 컬럼 + <code>src/types.ts</code>의 리터럴 유니언 타입과 검사 함수(<code>isMenuCategory</code> · <code>isOrderStatus</code>)</td><td>강의에서 다루지 않은 기능 대신 4강 리터럴 유니언과 타입 가드로 허용 값을 한 곳에서 관리했습니다.</td></tr>
-  <tr><td>시간대 개수 확인과 주문 등록을 <code>$transaction</code>으로 묶음</td><td>"같은 시간대 개수 확인 → 등록" 순서로 처리</td><td>강의 범위에 맞췄습니다. <b>한계</b>: 확인과 등록 사이에 다른 요청이 동시에 들어오면 한도(5건)를 넘을 수 있습니다.</td></tr>
-  <tr><td>인증 방식 미정(세션에 userId · role 저장)</td><td>13강 Passport Local + bcrypt(<code>SALT_ROUNDS=10</code>). 세션에는 사용자 id만 저장, <code>deserializeUser</code>가 <code>req.user</code> 복원</td><td>최종 안내의 관련 강의(13강)에 맞춰 확정했습니다. 점주 계정은 시드로 만들고 회원가입은 항상 손님입니다.</td></tr>
-  <tr><td>주문 삭제 방식 미정</td><td><code>DELETE /orders/:id</code> → 행을 지우지 않고 상태를 <code>CANCELED</code>로 변경(204)</td><td>취소 이력을 남기고, 시간대 개수 계산에서 취소 주문만 빼면 되도록 했습니다.</td></tr>
-  <tr><td>주문 이력 있는 메뉴 삭제 방식 미정</td><td>삭제 거부 409(외래키 P2003). 판매 중단은 <code>isAvailable: false</code>로 수정</td><td>기존 주문의 메뉴 정보와 주문 당시 단가가 사라지지 않도록 했습니다.</td></tr>
-  <tr><td><code>@@index([pickupAt])</code></td><td>제외</td><td>강의 범위 밖이고 데이터가 적어 효과가 작습니다.</td></tr>
-</table>
 </div>
 
 <!-- ③ 데이터 모델 -->
@@ -158,7 +145,6 @@ npm run dev</code></pre>
   <tr><td rowspan="2">OrderItem</td><td><code>quantity</code></td><td>1 이상의 정수</td></tr>
   <tr><td><code>unitPrice</code></td><td>주문 당시 메뉴 가격을 복사 — 이후 메뉴 가격이 바뀌어도 기존 주문 금액 유지(U-3)</td></tr>
 </table>
-<p>모든 모델에 <code>id</code>(자동 증가)와 <code>createdAt</code>이 있고, 테이블 · 컬럼 이름은 <code>@@map</code> · <code>@map</code>으로 snake_case를 씁니다. 주문을 지우면 항목도 함께 지워지도록 <code>OrderItem.order</code>에 <code>onDelete: Cascade</code>를 두었습니다(취소는 상태 변경이라 실제로 지우지는 않음).</p>
 </div>
 
 <!-- ④ API 목록 -->
@@ -184,26 +170,12 @@ npm run dev</code></pre>
   <tr><td>DELETE</td><td><code>/orders/:id</code></td><td>손님(본인)</td><td>주문 취소(상태 → CANCELED)</td><td>204</td><td>400, 401, 403, 404, 409 접수 상태 아님</td></tr>
   <tr><td>PATCH</td><td><code>/orders/:id/status</code></td><td>점주</td><td>주문 상태를 다음 단계로 변경 <code>{ status }</code></td><td>200</td><td>400 잘못된 상태, 401, 403 손님, 404, 409 건너뛰기 · 되돌리기 · 완료/취소된 주문</td></tr>
 </table>
-<div class="note">
-  <b>서버 구조</b> — <code>app.ts</code>(미들웨어: morgan → static → json → session → passport, Router 장착, 404, 에러 처리) → <code>routes/</code>(authRouter · menuRouter · orderRouter) → <code>controllers/</code>(입력 검증 · 규칙 확인 · 상태 코드 결정) → <code>stores/</code>(Prisma 접근만, 데이터 · null · boolean 반환) → <code>db.ts</code>.<br>
-  인증 · 인가는 <code>middlewares/auth.ts</code>의 <code>requireLogin</code>(401) 다음 <code>requireRole</code>(403) 순서로 장착하고, 본인 확인은 Controller에서 "대상 없음 404 → 본인 아님 403" 순서로 합니다. Prisma 오류는 <code>errorHandlers.ts</code>가 P2002 · P2003 → 409로 바꾸고 내부 메시지 대신 코드만 응답합니다.
-</div>
 </div>
 
 <!-- ⑤ 화면과 동작 흐름도 -->
 <div class="section">
 <h1>4. 화면과 동작 흐름도</h1>
 <p>화면은 <code>public/</code>의 HTML · CSS · JavaScript 6개이며 <code>express.static</code>으로 제공합니다. 모든 데이터는 <code>public/js/api.js</code>의 공통 함수 <code>api(method, url, body)</code>가 <code>fetch</code>로 요청하고, 같은 출처라 세션 쿠키가 자동으로 전송됩니다. 401이면 로그인 화면으로 이동하고(<code>redirectIf401</code>), 그 밖의 실패는 서버의 <code>message</code>를 화면에 표시합니다. 사용자 입력은 <code>textContent</code>로만 넣습니다(XSS 방지).</p>
-<table>
-  <tr><th style="width:22%">화면(파일)</th><th style="width:14%">사용자</th><th>내용 · 사용 API</th></tr>
-  <tr><td>로그인 · 회원가입 <code>login.html</code></td><td>누구나</td><td><code>POST /auth/login</code>, <code>POST /auth/signup</code></td></tr>
-  <tr><td>메뉴 목록 <code>index.html</code></td><td>누구나</td><td>이름 검색 · 분류 필터 — <code>GET /menus?keyword=&amp;category=</code></td></tr>
-  <tr><td>메뉴 상세 · 주문 <code>menu.html</code></td><td>손님(주문)</td><td><code>GET /menus/:id</code>, <code>POST /orders</code>. 판매 중지 메뉴 · 점주 · 비로그인에게는 주문 폼 숨김</td></tr>
-  <tr><td>주문 목록 <code>orders.html</code></td><td>손님 / 점주</td><td>손님: 내 주문, 점주: "주문 관리"(다음 단계 버튼) — <code>GET /orders?status=&amp;date=</code>, <code>PATCH /orders/:id/status</code></td></tr>
-  <tr><td>주문 상세 · 수정 <code>order.html</code></td><td>손님</td><td><code>GET /orders/:id</code>, <code>PATCH /orders/:id</code>, <code>DELETE /orders/:id</code>. 접수 상태일 때만 수정 폼 표시</td></tr>
-  <tr><td>메뉴 등록 · 수정 <code>menu-edit.html</code></td><td>점주</td><td><code>POST /menus</code>, <code>PATCH /menus/:id</code>, <code>DELETE /menus/:id</code></td></tr>
-</table>
-<p>모든 화면의 상단 메뉴(<code>nav.js</code>)는 <code>GET /auth/me</code>로 로그인 상태와 역할을 확인해 링크(내 주문/주문 관리, 메뉴 등록)와 로그아웃 버튼을 다르게 표시합니다.</p>
 
 <h2>4.1 화면 캡처 (로컬 PostgreSQL + 시드 데이터)</h2>
 <div class="shots">
@@ -282,7 +254,6 @@ npm run dev</code></pre>
 <!-- ⑥ 고유 기능 -->
 <div class="section">
 <h1>5. 고유 기능 (U-1 ~ U-3)</h1>
-<p>세 기능 모두 <code>src/controllers/orderController.ts</code>에 있고, 규칙 위반은 보조 함수가 <code>{ status, message }</code>(<code>Rejection</code>)로 돌려주면 요청 처리 함수가 응답합니다. 설정값은 <code>.env</code> → <code>src/config.ts</code>, 허용 값은 <code>src/types.ts</code> 한 곳에서 관리합니다.</p>
 
 <h2>U-1. 픽업 시간대별 주문 수 제한</h2>
 <table>
@@ -321,9 +292,6 @@ npm run dev</code></pre>
   <tr><th>거부 시 코드</th><td><span class="ng">400</span> 수량 0 · 소수 · 빈 항목 / <span class="ng">404</span> 없는 메뉴 / <span class="ng">409</span> 판매 중지 메뉴 — requests.http 21 · 22. 금액 확인: 17(보낸 totalPrice 100 무시 → 6000), 24 · 25(아메리카노 가격 3500으로 변경 후에도 주문 8의 단가 3000 · 총액 6000 유지)</td></tr>
 </table>
 
-<div class="note">
-  <b>검증 결과</b> — <code>npm run check</code>(tsc) 오류 0, <code>any</code> 0회. <code>requests.http</code> 01~40을 <code>npm run reset</code> 직후 순서대로 실행해 로컬 PostgreSQL과 Supabase(기말용 프로젝트, Session pooler) 모두에서 40/40 상태 코드가 일치함을 확인했습니다.
-</div>
 </div>
 
 </body>
