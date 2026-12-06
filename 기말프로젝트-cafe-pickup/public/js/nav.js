@@ -1,4 +1,4 @@
-// 공통 메뉴 — GET /auth/me로 로그인 상태를 확인해 링크와 로그아웃 버튼 표시 (14강)
+// 공통 메뉴 — GET /auth/me로 로그인 상태를 확인해 링크와 로그아웃 버튼 표시
 import { api, el } from './api.js';
 
 export async function renderNav() {

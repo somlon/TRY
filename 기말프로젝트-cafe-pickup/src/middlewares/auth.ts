@@ -1,4 +1,4 @@
-// 인증 · 인가 미들웨어 — 로그인 확인(401) 다음에 역할 확인(403) (13강: 인증 다음 인가)
+// 인증 · 인가 미들웨어 — 로그인 확인(401) 다음에 역할 확인(403) — 인증 다음 인가
 import type { RequestHandler } from 'express';
 import type { Role } from '../types.js';
 

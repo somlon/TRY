@@ -189,7 +189,7 @@ export const update: RequestHandler<IdParams, unknown, OrderBody | undefined> = 
     changes.request = body.request.trim();
   }
 
-  // 작성자 확인(13강): 대상이 없으면 404 → 본인 주문이 아니면 403
+  // 작성자 확인: 대상이 없으면 404 → 본인 주문이 아니면 403
   const order = await orderStore.findById(id);
   if (!order) { res.status(404).json({ message: '주문 없음' }); return; }
   if (order.customerId !== req.user!.id) { res.status(403).json({ message: '본인 주문만 수정할 수 있습니다' }); return; }

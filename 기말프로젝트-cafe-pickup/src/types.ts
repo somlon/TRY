@@ -1,4 +1,4 @@
-// 도메인 타입과 허용 값 — 역할 · 메뉴 분류 · 주문 상태의 목록은 이 파일 한 곳에서만 정의 (4강 리터럴 유니언)
+// 도메인 타입과 허용 값 — 역할 · 메뉴 분류 · 주문 상태의 목록은 이 파일 한 곳에서만 정의 (리터럴 유니언 타입)
 
 export type Role = 'CUSTOMER' | 'OWNER';
 export type MenuCategory = 'COFFEE' | 'TEA' | 'BEVERAGE' | 'DESSERT';
@@ -23,7 +23,7 @@ export const NEXT_STATUS: Record<OrderStatus, OrderStatus | null> = {
   CANCELED: null,
 };
 
-// 로그인 사용자 — Passport가 req.user에 저장하는 값 (13강 Express.User 선언)
+// 로그인 사용자 — Passport가 req.user에 저장하는 값 (Express.User 선언)
 declare global {
   namespace Express {
     interface User {

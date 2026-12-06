@@ -1,4 +1,4 @@
-// 404 · 에러 처리 미들웨어 (8 · 9 · 12강)
+// 404 · 에러 처리 미들웨어
 import type { RequestHandler, ErrorRequestHandler } from 'express';
 import { Prisma } from '../generated/prisma/client.js';
 

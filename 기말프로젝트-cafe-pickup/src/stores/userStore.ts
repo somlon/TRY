@@ -1,4 +1,4 @@
-// userStore — 사용자 데이터 접근. HTTP를 모르고 데이터 · null만 반환 (13강)
+// userStore — 사용자 데이터 접근. HTTP를 모르고 데이터 · null만 반환
 import { prisma } from '../db.js';
 import type { NewUser } from '../types.js';
 

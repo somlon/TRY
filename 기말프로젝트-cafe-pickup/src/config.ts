@@ -1,4 +1,4 @@
-// 환경 변수 읽기와 검증 — 서버 시작 시 필수값이 없으면 시작하지 않음 (10 · 11 · 13강)
+// 환경 변수 읽기와 검증 — 서버 시작 시 필수값이 없으면 시작하지 않음
 const PORT = Number(process.env.PORT ?? 3000);
 const SESSION_SECRET = process.env.SESSION_SECRET;
 const DATABASE_URL = process.env.DATABASE_URL;

@@ -1,4 +1,4 @@
-// fetch 공통 함수 — JSON 요청 · 응답과 상태 코드 판별 (14강 api.js)
+// fetch 공통 함수 — JSON 요청 · 응답과 상태 코드 판별
 export async function api(method, url, body) {
   const options = { method, headers: {} };
   if (body !== undefined) {
@@ -41,7 +41,7 @@ export const toPickupAt = (local) => `${local}:00+09:00`;
 // ISO → datetime-local 값(한국 시각)
 export const toLocalInput = (iso) => new Date(new Date(iso).getTime() + 9 * 3600000).toISOString().slice(0, 16);
 
-// 요소 생성 — 사용자 입력은 textContent로 넣어 XSS를 막음 (14강)
+// 요소 생성 — 사용자 입력은 textContent로 넣어 XSS를 막음
 export function el(tag, text, className) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;

@@ -1,4 +1,4 @@
-// authController — 회원가입 · 로그인 · 로그아웃 · 내 정보 (13강)
+// authController — 회원가입 · 로그인 · 로그아웃 · 내 정보
 import type { RequestHandler } from 'express';
 import bcrypt from 'bcrypt';
 import * as userStore from '../stores/userStore.js';
@@ -57,7 +57,7 @@ export const logout: RequestHandler = (req, res, next) => {
   });
 };
 
-// GET /auth/me — 화면이 로그인 상태와 역할을 확인할 때 사용(14강)
+// GET /auth/me — 화면이 로그인 상태와 역할을 확인할 때 사용
 export const me: RequestHandler = (req, res) => {
   res.json(req.user);
 };

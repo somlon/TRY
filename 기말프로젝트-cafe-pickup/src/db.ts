@@ -1,4 +1,4 @@
-// PrismaClient 생성 및 공유 — 서버 전체에서 하나만 사용 (11강)
+// PrismaClient 생성 및 공유 — 서버 전체에서 하나만 사용
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from './generated/prisma/client.js';
 import { config } from './config.js';

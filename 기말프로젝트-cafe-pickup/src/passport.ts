@@ -1,4 +1,4 @@
-// Passport 설정 — 이메일 · 비밀번호 로그인(LocalStrategy)과 세션 저장 · 복원 (13강)
+// Passport 설정 — 이메일 · 비밀번호 로그인(LocalStrategy)과 세션 저장 · 복원
 import passport from 'passport';
 import { Strategy as LocalStrategy } from 'passport-local';
 import bcrypt from 'bcrypt';

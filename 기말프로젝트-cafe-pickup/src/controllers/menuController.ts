@@ -104,7 +104,7 @@ export const update: RequestHandler<IdParams, unknown, MenuBody | undefined> = a
     res.status(400).json({ message: '수정할 필드가 없습니다' });
     return;
   }
-  // 작성자 확인 순서(13강): 대상이 없으면 404 → 본인이 아니면 403
+  // 작성자 확인 순서: 대상이 없으면 404 → 본인이 아니면 403
   const menu = await menuStore.findById(id);
   if (!menu) { res.status(404).json({ message: '메뉴 없음' }); return; }
   if (menu.ownerId !== req.user!.id) { res.status(403).json({ message: '본인이 등록한 메뉴만 수정할 수 있습니다' }); return; }
