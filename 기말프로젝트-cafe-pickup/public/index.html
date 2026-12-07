@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>메뉴 · 캠퍼스 카페 픽업</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header></header>
+  <main>
+    <h1>메뉴</h1>
+    <form id="filter" class="inline">
+      <input name="keyword" placeholder="메뉴 이름 검색">
+      <select name="category">
+        <option value="">전체 분류</option>
+        <option value="COFFEE">커피</option><option value="TEA">차</option>
+        <option value="BEVERAGE">음료</option><option value="DESSERT">디저트</option>
+      </select>
+      <button>검색</button>
+    </form>
+    <p id="msg" class="msg"></p>
+    <div id="list" class="grid"></div>
+  </main>
+  <script type="module" src="/js/index.js"></script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>캠퍼스 카페 픽업 주문 서비스 — 설명 문서</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Noto Sans CJK KR', 'Noto Sans KR', 'WenQuanYi Zen Hei', sans-serif; font-size: 10.5pt; line-height: 1.6; color: #222; margin: 0; }
+  h1 { font-size: 17pt; border-bottom: 2px solid #4a3424; padding-bottom: 4px; margin: 0 0 10px; color: #4a3424; }
+  h2, h3 { break-after: avoid; page-break-after: avoid; }
+  h2 { font-size: 12.5pt; margin: 16px 0 6px; color: #4a3424; }
+  h3 { font-size: 11pt; margin: 12px 0 4px; }
+  p { margin: 4px 0 8px; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 9.5pt; page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  th, td { border: 1px solid #bbb; padding: 4px 6px; vertical-align: top; text-align: left; }
+  th { background: #f1e9e1; }
+  code { font-family: 'DejaVu Sans Mono', monospace; font-size: 8.8pt; background: #f4f4f4; padding: 0 3px; border-radius: 3px; }
+  pre { background: #f6f6f6; border: 1px solid #ddd; padding: 8px 10px; font-size: 8.8pt; line-height: 1.45; white-space: pre-wrap; margin: 6px 0 10px; }
+  pre code { background: none; padding: 0; }
+  .section { page-break-before: always; }
+  .cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .cover .subject { font-size: 14pt; color: #666; margin-bottom: 30px; }
+  .cover .title { font-size: 26pt; font-weight: bold; color: #4a3424; margin-bottom: 8px; }
+  .cover .sub { font-size: 12pt; color: #555; margin-bottom: 70px; }
+  .cover table { width: 60%; font-size: 12pt; }
+  .cover th { width: 35%; text-align: center; }
+  .cover td { text-align: center; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin: 8px 0; }
+  .shots figure { margin: 0; page-break-inside: avoid; }
+  .shots img { width: 100%; border: 1px solid #ccc; display: block; }
+  figcaption { font-size: 8.8pt; color: #555; margin-top: 3px; }
+  .note { background: #fbf6ef; border-left: 4px solid #a0785a; padding: 6px 10px; margin: 8px 0; font-size: 9.5pt; }
+  .flow td:first-child { width: 13%; font-weight: bold; }
+  .keep { page-break-inside: avoid; }
+  ol, ul { margin: 4px 0 8px; padding-left: 22px; }
+  li { margin: 2px 0; }
+  .ok { color: #1f6f3a; font-weight: bold; }
+  .ng { color: #a3261b; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<!-- ① 표지 -->
+<div class="cover">
+  <div class="subject">고급웹프로그래밍 · 기말 개인 프로젝트 설명 문서</div>
+  <div class="title">캠퍼스 카페 픽업 주문 서비스</div>
+  <div class="sub">메뉴를 미리 주문하고 픽업 시각을 정해 대기 없이 받아 가는 웹 서비스</div>
+  <table>
+    <tr><th>과목명</th><td>고급웹프로그래밍</td></tr>
+    <tr><th>프로젝트 이름</th><td>캠퍼스 카페 픽업 주문 서비스</td></tr>
+    <tr><th>이름</th><td>김세창</td></tr>
+    <tr><th>학번</th><td>60221303</td></tr>
+  </table>
+</div>
+
+<!-- ② 개요와 실행 방법 -->
+<div class="section">
+<h1>1. 개요와 실행 방법</h1>
+
+<h2>1.1 주제와 대상 사용자</h2>
+<p>교내 카페는 수업 사이 쉬는 시간에 손님이 몰려 줄이 길어집니다. 이 서비스는 학생이 메뉴를 미리 주문하고 <b>10분 단위 픽업 시간대</b>를 골라 두면, 점주가 주문을 단계별로 처리하고 학생은 준비된 음료를 기다리지 않고 받아 가도록 합니다.</p>
+<table>
+  <tr><th style="width:18%">사용자</th><th>할 수 있는 일</th></tr>
+  <tr><td>손님(<code>CUSTOMER</code>)</td><td>회원가입 · 로그인, 메뉴 검색(이름 · 분류), 주문 등록, 내 주문 목록(상태 · 날짜 필터) · 상세, 접수 상태 주문의 수정 · 취소</td></tr>
+  <tr><td>점주(<code>OWNER</code>)</td><td>메뉴 등록 · 수정(판매 중지 포함) · 삭제(본인 메뉴만), 전체 주문 조회, 주문 상태를 다음 단계로 변경(접수 → 제조 중 → 픽업 대기 → 완료)</td></tr>
+</table>
+<p>주요 데이터는 <b>주문(Order)</b>이며 등록 · 조회 · 수정 · 삭제(취소)를 모두 제공합니다. 기술 스택: Node.js · TypeScript(strict) · Express 5 · Prisma 7 + PostgreSQL(Supabase) · express-session + Passport Local · bcrypt · HTML/CSS/JavaScript(fetch).</p>
+
+<h2>1.2 실행 방법</h2>
+<pre><code># 1) 환경 변수 파일 만들기 — DATABASE_URL에 Supabase Session pooler 연결 문자열 입력
+cp .env.example .env
+# 2) 패키지 설치 (postinstall이 prisma generate 실행)
+npm install
+# 3) 데이터베이스 초기화 — 마이그레이션 적용 후 시드 데이터 입력
+npm run reset
+# 4) 개발 서버 실행 → http://localhost:3000
+npm run dev</code></pre>
+
+<h2>1.3 시드 계정 (비밀번호는 모두 <code>pass1234</code>)</h2>
+<table>
+  <tr><th>id</th><th>이메일</th><th>이름</th><th>역할</th></tr>
+  <tr><td>1</td><td>a@test.com</td><td>손님A</td><td>CUSTOMER</td></tr>
+  <tr><td>2</td><td>b@test.com</td><td>손님B</td><td>CUSTOMER</td></tr>
+  <tr><td>3</td><td>owner@test.com</td><td>점주A</td><td>OWNER</td></tr>
+  <tr><td>4</td><td>owner2@test.com</td><td>점주B</td><td>OWNER</td></tr>
+</table>
+
+<h2 style="page-break-before:always">1.4 1차 제안서와 달라진 내용과 이유</h2>
+<table>
+  <tr><th style="width:24%">제안서</th><th style="width:28%">최종 구현</th><th>이유</th></tr>
+  <tr><td>점주 주문 관리 화면을 따로 둠</td><td>주문 목록 화면(<code>orders.html</code>) 하나를 역할에 따라 다르게 표시</td><td>손님 · 점주 모두 같은 <code>GET /orders</code>를 쓰고, 서버가 역할에 따라 본인 주문/전체 주문을 돌려주므로 화면을 합치고 점주에게만 "다음 단계" 버튼을 표시했습니다.</td></tr>
+  <tr><td>역할 · 분류 · 상태를 Prisma <code>enum</code>으로 정의</td><td><code>String</code> 컬럼 + <code>src/types.ts</code>의 리터럴 유니언 타입과 검사 함수(<code>isMenuCategory</code> · <code>isOrderStatus</code>)</td><td>강의에서 다루지 않은 기능 대신 리터럴 유니언과 타입 가드로 허용 값을 한 곳에서 관리했습니다.</td></tr>
+  <tr><td>시간대 개수 확인과 주문 등록을 <code>$transaction</code>으로 묶음</td><td>"같은 시간대 개수 확인 → 등록" 순서로 처리</td><td>강의 범위에 맞췄습니다. <b>한계</b>: 확인과 등록 사이에 다른 요청이 동시에 들어오면 한도(5건)를 넘을 수 있습니다.</td></tr>
+  <tr><td>인증 방식 미정(세션에 userId · role 저장)</td><td>Passport Local + bcrypt(<code>SALT_ROUNDS=10</code>). 세션에는 사용자 id만 저장, <code>deserializeUser</code>가 <code>req.user</code> 복원</td><td>최종 안내의 관련 강의에 맞춰 확정했습니다. 점주 계정은 시드로 만들고 회원가입은 항상 손님입니다.</td></tr>
+  <tr><td>주문 삭제 방식 미정</td><td><code>DELETE /orders/:id</code> → 행을 지우지 않고 상태를 <code>CANCELED</code>로 변경(204)</td><td>취소 이력을 남기고, 시간대 개수 계산에서 취소 주문만 빼면 되도록 했습니다.</td></tr>
+  <tr><td>주문 이력 있는 메뉴 삭제 방식 미정</td><td>삭제 거부 409(외래키 P2003). 판매 중단은 <code>isAvailable: false</code>로 수정</td><td>기존 주문의 메뉴 정보와 주문 당시 단가가 사라지지 않도록 했습니다.</td></tr>
+  <tr><td><code>@@index([pickupAt])</code></td><td>제외</td><td>강의 범위 밖입니다.</td></tr>
+</table>
+
+</div>
+
+<!-- ③ 데이터 모델 -->
+<div class="section">
+<h1>2. 데이터 모델</h1>
+<h2>2.1 관계도</h2>
+<svg viewBox="0 0 700 312" width="100%" style="max-height:95mm" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK KR, sans-serif" font-size="12">
+  <defs>
+    <marker id="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M11 6 L1 0 M11 6 L1 12 M11 6 L1 6" stroke="#4a3424" fill="none" stroke-width="1.3"/></marker>
+  </defs>
+  <g stroke="#4a3424" fill="#fff" stroke-width="1.5">
+    <rect x="245" y="10" width="210" height="80" rx="6"/>
+    <rect x="20" y="190" width="170" height="96" rx="6"/>
+    <rect x="510" y="190" width="170" height="96" rx="6"/>
+    <rect x="265" y="190" width="170" height="96" rx="6"/>
+  </g>
+  <g fill="#f1e9e1"><rect x="246" y="11" width="208" height="22"/><rect x="21" y="191" width="168" height="22"/><rect x="511" y="191" width="168" height="22"/><rect x="266" y="191" width="168" height="22"/></g>
+  <g font-weight="bold" text-anchor="middle" fill="#4a3424">
+    <text x="350" y="27">User (users)</text><text x="105" y="207">Order (orders)</text>
+    <text x="595" y="207">Menu (menus)</text><text x="350" y="207">OrderItem (order_items)</text>
+  </g>
+  <g fill="#333" font-size="10.5">
+    <text x="255" y="50">id · email(고유) · passwordHash</text><text x="255" y="66">name · role(CUSTOMER|OWNER)</text><text x="255" y="82">createdAt</text>
+    <text x="28" y="230">id · pickupAt · status</text><text x="28" y="246">totalPrice · request</text><text x="28" y="262">customerId(FK→User)</text><text x="28" y="278">createdAt</text>
+    <text x="518" y="230">id · name · category · price</text><text x="518" y="246">description · isAvailable</text><text x="518" y="262">ownerId(FK→User)</text><text x="518" y="278">createdAt</text>
+    <text x="273" y="230">id · quantity · unitPrice</text><text x="273" y="246">orderId(FK→Order, Cascade)</text><text x="273" y="262">menuId(FK→Menu)</text><text x="273" y="278">@@unique(orderId, menuId)</text>
+  </g>
+  <g stroke="#4a3424" stroke-width="1.5" fill="none">
+    <path d="M300 90 L120 190" marker-end="url(#crow)"/>
+    <path d="M400 90 L580 190" marker-end="url(#crow)"/>
+    <path d="M190 238 L265 238" marker-end="url(#crow)"/>
+    <path d="M510 238 L435 238" marker-end="url(#crow)"/>
+  </g>
+  <g fill="#a3261b" font-size="11" font-weight="bold">
+    <text x="120" y="130">1 : N  손님의 주문</text>
+    <text x="500" y="130">1 : N  점주의 메뉴</text>
+    <text x="196" y="230">1 : N</text>
+    <text x="470" y="230">N : 1</text>
+  </g>
+  <text x="350" y="306" text-anchor="middle" font-size="10.5" fill="#555">Order N : M Menu — OrderItem이 둘을 잇고 수량 · 주문 당시 단가를 저장</text>
+</svg>
+
+<h2>2.2 모델별 주요 필드</h2>
+<table>
+  <tr><th style="width:16%">모델</th><th style="width:30%">필드</th><th>설명</th></tr>
+  <tr><td rowspan="3">User</td><td><code>email</code> (<code>@unique</code>)</td><td>로그인 아이디. 중복 가입은 P2002 → 409</td></tr>
+  <tr><td><code>passwordHash</code></td><td>bcrypt 해시만 저장(평문 저장 금지). 응답에는 포함하지 않음</td></tr>
+  <tr><td><code>role</code></td><td><code>'CUSTOMER' | 'OWNER'</code> — 점주 전용 기능의 403 판단 기준</td></tr>
+  <tr><td rowspan="3">Menu</td><td><code>category</code></td><td><code>'COFFEE' | 'TEA' | 'BEVERAGE' | 'DESSERT'</code> — 분류 필터</td></tr>
+  <tr><td><code>price</code> · <code>isAvailable</code></td><td>원 단위 정수 가격 · 판매 여부(false면 주문 거부, U-3)</td></tr>
+  <tr><td><code>ownerId</code></td><td>등록한 점주. 수정 · 삭제는 본인만(403)</td></tr>
+  <tr><td rowspan="4">Order</td><td><code>pickupAt</code></td><td>10분 단위로 내림한 픽업 시간대 시작 시각(U-1)</td></tr>
+  <tr><td><code>status</code></td><td><code>RECEIVED → PREPARING → READY → COMPLETED</code>, 취소는 <code>CANCELED</code>(U-2)</td></tr>
+  <tr><td><code>totalPrice</code></td><td>서버가 <code>Σ 단가 × 수량</code>으로 계산한 총액(U-3)</td></tr>
+  <tr><td><code>request</code> · <code>customerId</code></td><td>요청 사항(없으면 빈 문자열) · 주문한 손님</td></tr>
+  <tr><td rowspan="2">OrderItem</td><td><code>quantity</code></td><td>1 이상의 정수</td></tr>
+  <tr><td><code>unitPrice</code></td><td>주문 당시 메뉴 가격을 복사 — 이후 메뉴 가격이 바뀌어도 기존 주문 금액 유지(U-3)</td></tr>
+</table>
+</div>
+
+<!-- ④ API 목록 -->
+<div class="section">
+<h1>3. API 목록</h1>
+<style>.api td,.api th{font-size:8.8pt;padding:3px 5px}</style>
+<p>로그인 필요 열: <b>-</b> 누구나 · <b>로그인</b> 로그인한 사용자 · <b>손님</b>/<b>점주</b> 해당 역할만(아니면 403). 경로의 <code>:id</code>가 1 이상의 정수가 아니면 400, 등록되지 않은 경로는 404, 잘못된 JSON 본문은 400입니다.</p>
+<table class="api">
+  <tr><th style="width:8%">메서드</th><th style="width:19%">경로</th><th style="width:10%">로그인 필요</th><th style="width:24%">기능</th><th style="width:7%">성공</th><th>실패 코드</th></tr>
+  <tr><td>POST</td><td><code>/auth/signup</code></td><td>-</td><td>회원가입(항상 손님)</td><td>201</td><td>400 필수값 · 이메일 형식 · 비밀번호 8자 미만, 409 이메일 중복</td></tr>
+  <tr><td>POST</td><td><code>/auth/login</code></td><td>-</td><td>로그인(Passport Local)</td><td>200</td><td>401 이메일 · 비밀번호 불일치</td></tr>
+  <tr><td>POST</td><td><code>/auth/logout</code></td><td>로그인</td><td>로그아웃</td><td>204</td><td>401</td></tr>
+  <tr><td>GET</td><td><code>/auth/me</code></td><td>로그인</td><td>내 정보(화면의 로그인 상태 확인)</td><td>200</td><td>401</td></tr>
+  <tr><td>GET</td><td><code>/menus?keyword=&amp;category=</code></td><td>-</td><td>메뉴 목록 · 이름 검색 · 분류 필터</td><td>200</td><td>400 잘못된 분류 · 검색어</td></tr>
+  <tr><td>GET</td><td><code>/menus/:id</code></td><td>-</td><td>메뉴 상세</td><td>200</td><td>400, 404</td></tr>
+  <tr><td>POST</td><td><code>/menus</code></td><td>점주</td><td>메뉴 등록</td><td>201</td><td>400 이름 · 분류 · 가격, 401, 403 손님</td></tr>
+  <tr><td>PATCH</td><td><code>/menus/:id</code></td><td>점주(본인)</td><td>메뉴 수정(판매 여부 포함)</td><td>200</td><td>400, 401, 403 손님 · 다른 점주, 404</td></tr>
+  <tr><td>DELETE</td><td><code>/menus/:id</code></td><td>점주(본인)</td><td>메뉴 삭제</td><td>204</td><td>400, 401, 403, 404, 409 주문 이력 있음</td></tr>
+  <tr><td>GET</td><td><code>/orders?status=&amp;date=</code></td><td>로그인</td><td>주문 목록(손님: 본인 / 점주: 전체), 상태 · 날짜 필터</td><td>200</td><td>400 잘못된 상태 · 날짜(YYYY-MM-DD), 401</td></tr>
+  <tr><td>GET</td><td><code>/orders/:id</code></td><td>로그인</td><td>주문 상세</td><td>200</td><td>400, 401, 403 남의 주문(손님), 404</td></tr>
+  <tr><td>POST</td><td><code>/orders</code></td><td>손님</td><td>주문 등록 <code>{ pickupAt, request?, items:[{menuId, quantity}] }</code></td><td>201</td><td>400 형식 · 수량 · 과거 시각 · 영업시간 밖, 401, 403 점주, 404 없는 메뉴, 409 시간대 가득 · 판매 중지</td></tr>
+  <tr><td>PATCH</td><td><code>/orders/:id</code></td><td>손님(본인)</td><td>주문 수정(픽업 시각 · 요청 사항 · 수량)</td><td>200</td><td>400, 401, 403 남의 주문, 404, 409 접수 상태 아님 · 시간대 가득 · 판매 중지</td></tr>
+  <tr><td>DELETE</td><td><code>/orders/:id</code></td><td>손님(본인)</td><td>주문 취소(상태 → CANCELED)</td><td>204</td><td>400, 401, 403, 404, 409 접수 상태 아님</td></tr>
+  <tr><td>PATCH</td><td><code>/orders/:id/status</code></td><td>점주</td><td>주문 상태를 다음 단계로 변경 <code>{ status }</code></td><td>200</td><td>400 잘못된 상태, 401, 403 손님, 404, 409 건너뛰기 · 되돌리기 · 완료/취소된 주문</td></tr>
+</table>
+</div>
+
+<!-- ⑤ 화면과 동작 흐름도 -->
+<div class="section">
+<h1>4. 화면과 동작 흐름도</h1>
+<p>화면은 <code>public/</code>의 HTML · CSS · JavaScript 6개이며 <code>express.static</code>으로 제공합니다. 모든 데이터는 <code>public/js/api.js</code>의 공통 함수 <code>api(method, url, body)</code>가 <code>fetch</code>로 요청하고, 같은 출처라 세션 쿠키가 자동으로 전송됩니다. 401이면 로그인 화면으로 이동하고(<code>redirectIf401</code>), 그 밖의 실패는 서버의 <code>message</code>를 화면에 표시합니다. 사용자 입력은 <code>textContent</code>로만 넣습니다(XSS 방지).</p>
+
+<h2>4.1 화면 캡처 (로컬 PostgreSQL + 시드 데이터)</h2>
+<div class="shots">
+  <figure><img src="img/01-login.png"><figcaption>① 로그인 · 회원가입 (손님A 입력)</figcaption></figure>
+  <figure><img src="img/02-menus.png"><figcaption>② 메뉴 목록 — 판매 중지 메뉴에 표시</figcaption></figure>
+  <figure><img src="img/03-menus-search.png"><figcaption>③ 검색 '라떼' + 분류 커피 → 2건</figcaption></figure>
+  <figure><img src="img/04-menu-order.png"><figcaption>④ 메뉴 상세 · 주문하기(픽업 시각 · 수량 · 요청 사항)</figcaption></figure>
+  <figure><img src="img/05-order-detail.png"><figcaption>⑤ 등록 후 주문 상세 · 수정 — 총액 6,000원은 서버 계산</figcaption></figure>
+  <figure><img src="img/08-my-orders.png"><figcaption>⑥ 내 주문 목록(손님A) — 상태 · 날짜 필터</figcaption></figure>
+  <figure><img src="img/06-u1-slot-full.png"><figcaption>⑦ U-1 거부: 같은 시간대 6번째 주문 → 409 메시지</figcaption></figure>
+  <figure><img src="img/07-u3-unavailable.png"><figcaption>⑧ U-3: 판매 중지 메뉴는 주문 폼을 숨김(API로 보내도 409)</figcaption></figure>
+  <figure><img src="img/09-u2-preparing.png"><figcaption>⑨ U-2: 제조 중 주문은 수정 · 취소 폼이 없음(API로 보내도 409)</figcaption></figure>
+  <figure><img src="img/12-menu-edit.png"><figcaption>⑩ 점주 메뉴 수정(판매 여부 · 삭제)</figcaption></figure>
+  <figure><img src="img/10-owner-orders.png"><figcaption>⑪ 점주 주문 관리 — 다음 단계 버튼만 표시</figcaption></figure>
+  <figure><img src="img/11-owner-next.png"><figcaption>⑫ 주문 #6 "→ 제조 중" 클릭 후 상태 변경</figcaption></figure>
+</div>
+
+<h2>4.2 동작 흐름도</h2>
+<p>각 동작을 <b>사용자 동작 → fetch 요청 → Router · Controller → 응답 → 화면 표시</b> 순서로 정리했습니다.</p>
+
+<div class="keep"><h3>(1) 로그인</h3>
+<table class="flow keep">
+  <tr><td>사용자 동작</td><td>로그인 화면에서 이메일 · 비밀번호 입력 후 [로그인]</td></tr>
+  <tr><td>fetch 요청</td><td><code>login.js</code>: <code>event.preventDefault()</code> → <code>api('POST', '/auth/login', { email, password })</code></td></tr>
+  <tr><td>Router · Controller</td><td><code>authRouter</code>: <code>passport.authenticate('local')</code> → <code>passport.ts</code>의 LocalStrategy가 <code>userStore.findByEmail</code> + <code>bcrypt.compare</code> → 세션에 사용자 id 저장(<code>serializeUser</code>) → <code>authController.login</code></td></tr>
+  <tr><td>응답</td><td><span class="ok">200</span> 사용자 정보(id · email · name · role) + 세션 쿠키 / <span class="ng">401</span> 불일치</td></tr>
+  <tr><td>화면 표시</td><td>성공: 메뉴 목록(<code>/</code>)으로 이동, 상단에 "손님A(손님)" · 로그아웃 표시 / 실패: "이메일 또는 비밀번호가 올바르지 않습니다"</td></tr>
+</table></div>
+
+<div class="keep"><h3>(2) 주문 등록</h3>
+<table class="flow keep">
+  <tr><td>사용자 동작</td><td>메뉴 상세 화면에서 픽업 시각 · 수량 · 요청 사항 입력 후 [주문하기]</td></tr>
+  <tr><td>fetch 요청</td><td><code>menu.js</code>: <code>api('POST', '/orders', { pickupAt: '2030-01-15T10:00:00+09:00', request, items: [{ menuId, quantity }] })</code></td></tr>
+  <tr><td>Router · Controller</td><td><code>orderRouter</code>: <code>requireLogin</code>(401) → <code>requireRole('CUSTOMER')</code>(403) → <code>orderController.create</code>: <code>parsePickupAt</code> · <code>parseItems</code>(400) → <code>checkPickupAt</code>(U-1) → <code>priceItems</code>(U-3) → <code>orderStore.create</code>(주문 + 항목 중첩 생성)</td></tr>
+  <tr><td>응답</td><td><span class="ok">201</span> 등록된 주문(항목 · 단가 · 서버 계산 총액) / <span class="ng">400 · 404 · 409</span> <code>{ message }</code></td></tr>
+  <tr><td>화면 표시</td><td>성공: <code>order.html?id=새 id</code>로 이동해 상세 표시 / 실패: 폼 아래에 서버 메시지 표시</td></tr>
+</table></div>
+
+<div class="keep"><h3>(3) U-1 픽업 시간대 한도 — 가득 찬 시간대에 주문</h3>
+<table class="flow keep">
+  <tr><td>사용자 동작</td><td>이미 5건이 있는 2030-01-20 12:00 시간대로 [주문하기]</td></tr>
+  <tr><td>fetch 요청</td><td><code>api('POST', '/orders', { pickupAt: '2030-01-20T12:00:00+09:00', items: [...] })</code></td></tr>
+  <tr><td>Router · Controller</td><td><code>orderController.create</code> → <code>checkPickupAt</code>: 현재 이후인지(400) → 영업시간 안인지(400) → <code>orderStore.countActiveInSlot</code>로 취소 아닌 주문 수를 세어 ≥ <code>MAX_ORDERS_PER_SLOT</code>이면 거부</td></tr>
+  <tr><td>응답</td><td><span class="ng">409</span> <code>{ "message": "이 시간대는 주문이 가득 찼습니다(최대 5건)" }</code></td></tr>
+  <tr><td>화면 표시</td><td>폼 아래 빨간 글씨로 메시지 표시(캡처 ⑦), 주문은 저장되지 않음</td></tr>
+</table></div>
+
+<div class="keep"><h3>(4) U-2 주문 상태 단계 변경 (점주)</h3>
+<table class="flow keep">
+  <tr><td>사용자 동작</td><td>점주가 주문 관리 화면에서 주문 #6의 [→ 제조 중] 버튼 클릭</td></tr>
+  <tr><td>fetch 요청</td><td><code>orders.js</code>: <code>api('PATCH', '/orders/6/status', { status: 'PREPARING' })</code> — 버튼은 <code>NEXT[현재 상태]</code>만 표시</td></tr>
+  <tr><td>Router · Controller</td><td><code>requireLogin</code> → <code>requireRole('OWNER')</code> → <code>validateId</code> → <code>orderController.changeStatus</code>: <code>isOrderStatus</code>(400) → 주문 조회(404) → <code>NEXT_STATUS[현재 상태]</code>와 같은지 확인(409) → <code>orderStore.updateStatus</code></td></tr>
+  <tr><td>응답</td><td><span class="ok">200</span> 변경된 주문 / <span class="ng">409</span> 건너뛰기 · 되돌리기 · 완료/취소된 주문</td></tr>
+  <tr><td>화면 표시</td><td>성공: 목록을 다시 불러와 상태 "제조 중", 버튼은 "→ 픽업 대기"로 바뀜(캡처 ⑫) / 실패: 메시지 표시</td></tr>
+</table></div>
+
+<div class="keep"><h3>(5) U-2 제조 중 주문의 수정 · 취소 제한 (손님)</h3>
+<table class="flow keep">
+  <tr><td>사용자 동작</td><td>손님이 내 주문 목록에서 제조 중인 주문 #5를 열어 봄</td></tr>
+  <tr><td>fetch 요청</td><td><code>order.js</code>: <code>api('GET', '/orders/5')</code> — 응답의 <code>status</code>가 <code>RECEIVED</code>가 아니면 수정 폼을 숨김. (요청 파일로 <code>PATCH</code> · <code>DELETE /orders/5</code>를 직접 보내도 거부)</td></tr>
+  <tr><td>Router · Controller</td><td><code>orderController.update</code> / <code>cancel</code>: 주문 조회(404) → 본인 확인(403) → <code>order.status !== 'RECEIVED'</code>이면 거부</td></tr>
+  <tr><td>응답</td><td><span class="ok">200</span> 상세 / 수정 · 취소 시 <span class="ng">409</span> "접수 상태에서만 수정할 수 있습니다(현재 PREPARING)"</td></tr>
+  <tr><td>화면 표시</td><td>상세 정보만 표시하고 수정 · 취소 버튼 없음(캡처 ⑨)</td></tr>
+</table></div>
+
+<div class="keep"><h3>(6) U-3 판매 중지 차단 + 금액 자동 계산</h3>
+<table class="flow keep">
+  <tr><td>사용자 동작</td><td>(가) 판매 중지 메뉴(딸기스무디) 상세를 엶 / (나) 판매 중인 메뉴 주문</td></tr>
+  <tr><td>fetch 요청</td><td>(가) <code>api('GET', '/menus/6')</code> → <code>isAvailable</code>이 false면 주문 폼 숨김 / (나) <code>POST /orders</code> — 본문에 금액을 넣지 않음(넣어도 무시)</td></tr>
+  <tr><td>Router · Controller</td><td><code>orderController.priceItems</code>: <code>menuStore.findManyByIds</code> → 메뉴 없음 404 → <code>isAvailable === false</code>면 409 → 메뉴의 현재 가격을 <code>unitPrice</code>로 복사, <code>totalPrice += price × quantity</code></td></tr>
+  <tr><td>응답</td><td><span class="ok">201</span> <code>totalPrice</code>가 서버 계산값 / <span class="ng">409</span> "판매 중지된 메뉴입니다: 딸기스무디"</td></tr>
+  <tr><td>화면 표시</td><td>(가) "판매 중지" 표시 · 주문 폼 없음(캡처 ⑧) / (나) 상세에 "주문 당시 단가"와 총 금액 표시(캡처 ⑤)</td></tr>
+</table></div>
+</div>
+
+<!-- ⑥ 고유 기능 -->
+<div class="section">
+<h1>5. 고유 기능 (U-1 ~ U-3)</h1>
+
+<h2>U-1. 픽업 시간대별 주문 수 제한</h2>
+<table>
+  <tr><th style="width:18%">처리 규칙</th><td>
+    <ol>
+      <li>픽업 시각을 10분(<code>SLOT_MINUTES</code>) 단위 시간대 시작 시각으로 내림해 저장합니다(12:07 → 12:00).</li>
+      <li>현재 시각 이후여야 하고, 한국 시각(UTC+9) 기준 영업시간 09:00~22:00 안이어야 합니다. 서버 시간대와 상관없이 <code>UTC_OFFSET_HOURS</code>로 바꿔 비교합니다.</li>
+      <li>같은 시간대의 <b>취소되지 않은</b> 주문 수가 <code>MAX_ORDERS_PER_SLOT</code>(5) 이상이면 거부합니다. 주문 수정으로 시각을 바꿀 때는 자기 주문을 빼고 셉니다. 취소된 주문은 개수에서 빠지므로 자리가 다시 생깁니다.</li>
+    </ol></td></tr>
+  <tr><th>구현 위치</th><td><code>orderController.parsePickupAt</code>(형식 검사 · 10분 내림), <code>orderController.checkPickupAt(pickupAt, excludeId?)</code>(세 규칙), <code>orderStore.countActiveInSlot</code>(<code>status: { not: 'CANCELED' }</code> 조건의 <code>count</code>). <code>create</code>와 <code>update</code>에서 호출</td></tr>
+  <tr><th>거부 시 코드</th><td><span class="ng">400</span> 형식 오류 · 과거 시각 · 영업시간 밖 / <span class="ng">409</span> 시간대 가득 — requests.http 18 · 19 · 20 (17은 5번째 주문 201)</td></tr>
+</table>
+
+<h2>U-2. 주문 상태 단계 변경 + 상태별 수정 · 취소 제한</h2>
+<table>
+  <tr><th style="width:18%">처리 규칙</th><td>
+    <ol>
+      <li>점주만 상태를 바꿀 수 있고, 허용되는 것은 현재 상태의 <b>바로 다음 단계 하나</b>뿐입니다: <code>RECEIVED → PREPARING → READY → COMPLETED</code>.</li>
+      <li>단계 건너뛰기 · 되돌리기, 이미 <code>COMPLETED</code> · <code>CANCELED</code>인 주문의 변경은 거부합니다.</li>
+      <li>손님의 주문 수정 · 취소는 <code>RECEIVED</code>(접수) 상태일 때만 허용합니다. 취소는 행을 지우지 않고 상태를 <code>CANCELED</code>로 바꿉니다.</li>
+    </ol></td></tr>
+  <tr><th>구현 위치</th><td><code>types.NEXT_STATUS</code>(상태별 다음 단계 표, 완료 · 취소는 <code>null</code>), <code>orderController.changeStatus</code>(표와 비교), <code>orderController.update</code> · <code>orderController.cancel</code>(<code>status !== 'RECEIVED'</code> 검사), <code>orderStore.updateStatus</code>. 권한은 <code>orderRouter</code>의 <code>requireRole('OWNER')</code> / <code>requireRole('CUSTOMER')</code>. 화면은 <code>orders.js</code>가 다음 단계 버튼만, <code>order.js</code>가 접수 상태일 때만 수정 폼을 표시</td></tr>
+  <tr><th>거부 시 코드</th><td><span class="ng">400</span> 허용 값이 아닌 상태 / <span class="ng">403</span> 손님이 상태 변경 · 점주가 주문 수정 / <span class="ng">409</span> 건너뛰기 · 되돌리기 · 완료/취소된 주문 · 접수 아닌 주문의 수정 · 취소 — requests.http 27 · 28 · 29 · 31 · 32 (26은 정상 200)</td></tr>
+</table>
+
+<h2>U-3. 판매 중지 메뉴 주문 차단 + 금액 자동 계산</h2>
+<table>
+  <tr><th style="width:18%">처리 규칙</th><td>
+    <ol>
+      <li>주문 등록 · 수정 시 담긴 메뉴가 없으면 404, <code>isAvailable === false</code>이면 거부합니다.</li>
+      <li>총 금액은 서버가 <code>Σ(단가 × 수량)</code>으로 계산합니다. 클라이언트가 보낸 <code>totalPrice</code>는 읽지 않습니다.</li>
+      <li>주문 시점의 메뉴 가격을 <code>OrderItem.unitPrice</code>에 복사해 두므로, 점주가 나중에 가격을 바꿔도 기존 주문의 단가 · 총액은 그대로입니다. 주문 수정으로 수량이 바뀌면 수정 시점 가격으로 다시 계산합니다.</li>
+    </ol></td></tr>
+  <tr><th>구현 위치</th><td><code>orderController.parseItems</code>(수량 1 이상 정수 · 메뉴 중복 금지), <code>orderController.priceItems</code>(존재 · 판매 여부 확인, 단가 복사, 총액 계산), <code>menuStore.findManyByIds</code>, <code>orderStore.create</code>(주문과 항목 중첩 생성) · <code>orderStore.update</code>(항목 교체 <code>deleteMany</code> + <code>create</code>)</td></tr>
+  <tr><th>거부 시 코드</th><td><span class="ng">400</span> 수량 0 · 소수 · 빈 항목 / <span class="ng">404</span> 없는 메뉴 / <span class="ng">409</span> 판매 중지 메뉴 — requests.http 21 · 22. 금액 확인: 17(보낸 totalPrice 100 무시 → 6000), 24 · 25(아메리카노 가격 3500으로 변경 후에도 주문 8의 단가 3000 · 총액 6000 유지)</td></tr>
+</table>
+
+</div>
+
+</body>
+</html>

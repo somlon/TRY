@@ -1,0 +1,2 @@
+기말용 Supabase 프로젝트(final proj)에서 npm run reset을 여러 번 실행하는 것에 동의합니다
+요청: 2026-12-05 14:03:55 KST (첫 실행)

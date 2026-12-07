@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>메뉴 등록 · 수정 · 캠퍼스 카페 픽업</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header></header>
+  <main>
+    <h1 id="title">메뉴 등록</h1>
+    <form id="menu-form" class="card">
+      <input name="name" placeholder="메뉴 이름" required>
+      <select name="category">
+        <option value="COFFEE">커피</option><option value="TEA">차</option>
+        <option value="BEVERAGE">음료</option><option value="DESSERT">디저트</option>
+      </select>
+      <input name="price" type="number" min="0" step="100" placeholder="가격(원)" required>
+      <input name="description" placeholder="설명">
+      <label><input name="isAvailable" type="checkbox" checked> 판매 중</label>
+      <button>저장</button>
+      <button type="button" id="delete" class="secondary" hidden>메뉴 삭제</button>
+    </form>
+    <p id="msg" class="msg"></p>
+  </main>
+  <script type="module" src="/js/menu-edit.js"></script>
+</body>
+</html>
